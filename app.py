@@ -1,8 +1,8 @@
 import os
 import streamlit as st
-import google.generativeai as genai
+from google import genai
 
-genai.configure(api_key=os.environ["GEMINI_API_KEY"])
+client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
 st.set_page_config(
     page_title="Zane.ai — Lead Response Generator",
@@ -140,8 +140,6 @@ if generate_clicked:
     else:
         with st.spinner("Crafting your response..."):
             try:
-                model = genai.GenerativeModel("gemini-1.5-flash")
-
                 prompt = f"""You are Zane, a sharp and personable sales outreach specialist. 
 Your job is to write a short, authentic, and engaging lead response to a social media post.
 
@@ -160,7 +158,10 @@ Social media post:
 
 Write only the lead response message, nothing else."""
 
-                response = model.generate_content(prompt)
+                response = client.models.generate_content(
+                    model="gemini-1.5-flash",
+                    contents=prompt,
+                )
                 reply = response.text.strip()
 
                 st.markdown('<div class="response-label">✦ Your Lead Response</div>', unsafe_allow_html=True)
