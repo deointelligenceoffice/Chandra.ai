@@ -2,3 +2,11 @@
 headless = true
 address = "0.0.0.0"
 port = 5000
+
+[theme]
+base = "dark"
+primaryColor = "#007BFF"
+backgroundColor = "#0A0A0F"
+secondaryBackgroundColor = "#12121A"
+textColor = "#E8E8F0"
+font = "sans serif"
