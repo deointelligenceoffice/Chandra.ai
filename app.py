@@ -5,18 +5,16 @@ from google import genai
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
 st.set_page_config(
-    page_title="Zane.ai — Lead Response Generator",
+    page_title="Zane.ai — Your AI Assistant",
     page_icon="⚡",
     layout="centered",
 )
 
 st.markdown("""
 <style>
-    /* Hide default Streamlit header/footer */
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
 
-    /* App header */
     .zane-header {
         text-align: center;
         padding: 2rem 0 1.5rem 0;
@@ -37,6 +35,28 @@ st.markdown("""
         margin-top: 0.4rem;
     }
 
+    /* Mode pills */
+    .stRadio > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .stRadio label {
+        background: #12121A !important;
+        border: 1.5px solid #1e2a3a !important;
+        border-radius: 999px !important;
+        padding: 0.35rem 1rem !important;
+        font-size: 0.88rem !important;
+        color: #aaa !important;
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+    .stRadio label:has(input:checked) {
+        border-color: #007BFF !important;
+        color: #007BFF !important;
+        background: rgba(0,123,255,0.1) !important;
+    }
+
     /* Text area */
     .stTextArea textarea {
         background-color: #12121A !important;
@@ -52,7 +72,7 @@ st.markdown("""
         box-shadow: 0 0 0 2px rgba(0,123,255,0.18) !important;
     }
 
-    /* Generate button */
+    /* Buttons */
     .stButton > button {
         width: 100%;
         background: linear-gradient(90deg, #007BFF, #00CFFF) !important;
@@ -96,13 +116,11 @@ st.markdown("""
         margin-bottom: 0.6rem;
     }
 
-    /* Divider */
     hr {
         border-color: #1e2a3a !important;
         margin: 1.5rem 0 !important;
     }
 
-    /* Character counter */
     .char-count {
         font-size: 0.78rem;
         color: #555;
@@ -110,53 +128,99 @@ st.markdown("""
         margin-top: -0.8rem;
         margin-bottom: 0.6rem;
     }
+
+    /* Section label */
+    .section-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        color: #555;
+        margin-bottom: 0.5rem;
+    }
 </style>
 """, unsafe_allow_html=True)
 
 st.markdown("""
 <div class="zane-header">
     <div class="zane-title">⚡ Zane.ai</div>
-    <div class="zane-subtitle">Paste a social media post — get a vibeable lead response instantly.</div>
+    <div class="zane-subtitle">Ask me anything — I'll help you figure it out.</div>
 </div>
 """, unsafe_allow_html=True)
 
-post_text = st.text_area(
-    label="Social Media Post",
-    placeholder="Paste a LinkedIn, Twitter/X, Instagram, or any social post here...",
-    height=180,
+MODES = {
+    "💬 General": {
+        "placeholder": "Ask me anything — a question, problem, idea, or topic...",
+        "system": "You are Zane, a sharp, knowledgeable, and friendly AI assistant. Answer clearly and helpfully. Be concise but complete. Adapt your tone to match the user's question.",
+        "label": "✦ Zane's Answer",
+        "filename": "zane_response.txt",
+    },
+    "📱 Social Reply": {
+        "placeholder": "Paste a social media post (LinkedIn, Twitter/X, Instagram...) to craft a reply...",
+        "system": "You are Zane, a sharp outreach specialist. Write a short, authentic, human lead response to the social media post. Reference something specific, stay concise (2–4 sentences), end with a soft call to action. No generic openers like 'Great post!'.",
+        "label": "✦ Your Lead Response",
+        "filename": "lead_response.txt",
+    },
+    "💻 Code Help": {
+        "placeholder": "Paste your code, describe a bug, or ask a coding question...",
+        "system": "You are Zane, an expert software engineer. Help the user with their coding question or problem. Provide clear explanations, working code examples, and best practices. Format code in markdown code blocks.",
+        "label": "✦ Zane's Code Help",
+        "filename": "code_help.txt",
+    },
+    "✍️ Writing": {
+        "placeholder": "Paste text to improve, or describe what you need written...",
+        "system": "You are Zane, a skilled writer and editor. Help the user write, rewrite, improve, or refine their content. Match their desired tone. Return the polished result directly, with a brief note if you made significant changes.",
+        "label": "✦ Zane's Writing",
+        "filename": "writing.txt",
+    },
+    "💡 Brainstorm": {
+        "placeholder": "Describe what you're working on and what ideas you need...",
+        "system": "You are Zane, a creative thinking partner. Generate fresh, practical, and imaginative ideas based on what the user describes. Present ideas in a clear, scannable list with brief explanations for each.",
+        "label": "✦ Zane's Ideas",
+        "filename": "ideas.txt",
+    },
+    "📊 Summarize": {
+        "placeholder": "Paste any text, article, or document you want summarized...",
+        "system": "You are Zane, a sharp analyst. Read the provided content carefully and produce a clear, concise summary that captures the key points, main arguments, and important details. Use bullet points where helpful.",
+        "label": "✦ Zane's Summary",
+        "filename": "summary.txt",
+    },
+}
+
+st.markdown('<div class="section-label">Mode</div>', unsafe_allow_html=True)
+mode = st.radio(
+    label="Mode",
+    options=list(MODES.keys()),
+    horizontal=True,
     label_visibility="collapsed",
-    key="post_input",
+    key="mode_select",
 )
 
-char_count = len(post_text)
+config = MODES[mode]
+
+st.markdown("<div style='margin-top:1rem'></div>", unsafe_allow_html=True)
+
+user_input = st.text_area(
+    label="Input",
+    placeholder=config["placeholder"],
+    height=180,
+    label_visibility="collapsed",
+    key="user_input",
+)
+
+char_count = len(user_input)
 if char_count > 0:
     st.markdown(f'<div class="char-count">{char_count} characters</div>', unsafe_allow_html=True)
 
-generate_clicked = st.button("⚡ Generate Lead Response", key="generate_btn")
+ask_clicked = st.button("⚡ Ask Zane", key="ask_btn")
 
-if generate_clicked:
-    if not post_text.strip():
-        st.warning("Please paste a social media post above before generating a response.")
+if ask_clicked:
+    if not user_input.strip():
+        st.warning("Please enter something above before asking Zane.")
     else:
-        with st.spinner("Crafting your response..."):
+        with st.spinner("Thinking..."):
             try:
-                prompt = f"""You are Zane, a sharp and personable sales outreach specialist. 
-Your job is to write a short, authentic, and engaging lead response to a social media post.
-
-Guidelines:
-- Sound human, warm, and genuinely interested — not salesy or robotic
-- Reference something specific from the post to show you actually read it
-- Keep it concise (2–4 sentences max)
-- End with a soft, curiosity-driven call to action or question
-- Match the energy/vibe of the original post (professional, casual, enthusiastic, etc.)
-- Do NOT use generic openers like "Great post!" or "I loved this!"
-
-Social media post:
-\"\"\"
-{post_text.strip()}
-\"\"\"
-
-Write only the lead response message, nothing else."""
+                prompt = f"{config['system']}\n\nUser input:\n\"\"\"\n{user_input.strip()}\n\"\"\""
 
                 response = client.models.generate_content(
                     model="gemini-2.5-flash",
@@ -164,7 +228,7 @@ Write only the lead response message, nothing else."""
                 )
                 reply = response.text.strip()
 
-                st.markdown('<div class="response-label">✦ Your Lead Response</div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="response-label">{config["label"]}</div>', unsafe_allow_html=True)
                 st.markdown(f'<div class="response-card">{reply}</div>', unsafe_allow_html=True)
 
                 st.markdown("<hr>", unsafe_allow_html=True)
@@ -174,12 +238,12 @@ Write only the lead response message, nothing else."""
                     st.download_button(
                         label="Download as .txt",
                         data=reply,
-                        file_name="lead_response.txt",
+                        file_name=config["filename"],
                         mime="text/plain",
                         key="download_btn",
                     )
                 with col2:
-                    if st.button("🔄 Regenerate", key="regen_btn"):
+                    if st.button("🔄 Try Again", key="regen_btn"):
                         st.rerun()
 
             except Exception as e:
