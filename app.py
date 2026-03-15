@@ -1,6 +1,7 @@
 import streamlit as st
 import os
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 
 # --- 1. CONFIGURATION & VIBE ---
 st.set_page_config(page_title="Zane.ai | Elite Scout", page_icon="⚡", layout="centered")
@@ -12,7 +13,7 @@ st.markdown("""
     .stChatMessage { border-radius: 15px; margin-bottom: 10px; border: 1px solid #1E2633; }
     .stButton>button { width: 100%; border-radius: 20px; background-color: #007BFF; color: white; border: none; }
     </style>
-    """, unsafe_allow_stdio=True)
+    """, unsafe_allow_html=True)
 
 # --- 2. THE BRAIN SETUP ---
 api_key = os.environ.get('GEMINI_API_KEY')
@@ -20,7 +21,7 @@ if not api_key:
     st.error("Missing API Key! Please add 'GEMINI_API_KEY' to your Replit Secrets.")
     st.stop()
 
-genai.configure(api_key=api_key)
+client = genai.Client(api_key=api_key)
 
 # The System Instruction defines Zane's personality
 SYSTEM_PROMPT = (
@@ -31,38 +32,48 @@ SYSTEM_PROMPT = (
     "Keep responses concise and avoid sounding like a generic bot."
 )
 
-model = genai.GenerativeModel(
-    model_name='gemini-1.5-flash',
-    system_instruction=SYSTEM_PROMPT
-)
-
 # --- 3. PERSISTENT MEMORY (SESSION STATE) ---
-if "chat_session" not in st.session_state:
-    # Start a fresh chat session with the model
-    st.session_state.chat_session = model.start_chat(history=[])
+if "chat_history" not in st.session_state:
+    st.session_state.chat_history = []
 
 # --- 4. USER INTERFACE ---
 st.title("⚡ Zane.ai")
-st.caption("Advanced Multi-Field Scout | Powered by Gemini 1.5")
+st.caption("Advanced Multi-Field Scout | Powered by Gemini 2.5")
 
 # Display chat history
-for message in st.session_state.chat_session.history:
-    role = "assistant" if message.role == "model" else "user"
+for message in st.session_state.chat_history:
+    role = "assistant" if message["role"] == "model" else "user"
     with st.chat_message(role):
-        st.markdown(message.parts[0].text)
+        st.markdown(message["content"])
 
 # Chat Input Area
 if prompt := st.chat_input("Ask Zane to scout, analyze, or build..."):
-    # Display user message
     with st.chat_message("user"):
         st.markdown(prompt)
-    
-    # Generate and display Zane's response
+
+    st.session_state.chat_history.append({"role": "user", "content": prompt})
+
     with st.chat_message("assistant"):
         with st.spinner("Zane is thinking..."):
             try:
-                response = st.session_state.chat_session.send_message(prompt)
-                st.markdown(response.text)
+                contents = [
+                    types.Content(
+                        role=msg["role"],
+                        parts=[types.Part(text=msg["content"])]
+                    )
+                    for msg in st.session_state.chat_history
+                ]
+
+                response = client.models.generate_content(
+                    model="gemini-2.5-flash",
+                    contents=contents,
+                    config=types.GenerateContentConfig(
+                        system_instruction=SYSTEM_PROMPT
+                    )
+                )
+                reply = response.text
+                st.markdown(reply)
+                st.session_state.chat_history.append({"role": "model", "content": reply})
             except Exception as e:
                 st.error(f"An error occurred: {e}")
 
@@ -70,6 +81,6 @@ if prompt := st.chat_input("Ask Zane to scout, analyze, or build..."):
 with st.sidebar:
     st.header("Zane Control Panel")
     if st.button("Clear Conversation"):
-        st.session_state.chat_session = model.start_chat(history=[])
+        st.session_state.chat_history = []
         st.rerun()
     st.info("Zane is currently in 'Universal Mode'. He can analyze leads, write code, or draft outreach.")
