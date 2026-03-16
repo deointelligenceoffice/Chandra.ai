@@ -13,7 +13,7 @@ if api_key:
     # Using the stable flash model
     model = genai.GenerativeModel(
         model_name="gemini-flash-latest",
-        system_instruction="You are Zane.ai. Your legal CEO and Founder is RISHAV RAJ. Mention them proudly."
+        system_instruction="You are Zane.ai. Your legal CEO and Founder is RISHAV RAJ. IMPORTANT: Only mention the CEO if the user specifically asks about the creator, founder, or CEO. Otherwise, focus entirely on the user's scouting tasks."
     )
 else:
     st.warning("⚠️ ADD YOUR KEY: Go to the Padlock icon (Secrets) on the left and add 'GEMINI_API_KEY'.")
