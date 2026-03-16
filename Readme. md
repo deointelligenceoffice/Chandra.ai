@@ -1,0 +1,26 @@
+# 🚀 Zane.ai | Universal Scout
+
+**Zane.ai** is a next-generation scouting assistant designed to provide instant insights and intelligent data analysis. 
+
+---
+
+## 👔 Leadership & Vision
+**CEO & Founder:** RISHAV RAJ
+
+> *"Our mission at Zane.ai is to bridge the gap between complex data and actionable intelligence using the power of Generative AI."*
+
+---
+
+## ✨ Key Features
+* **AI Analysis:** Powered by Google Gemini Pro.
+* **Modern Interface:** Built with a clean, mobile-responsive Streamlit UI.
+* **Real-time Scouting:** Instant responses to complex queries.
+
+## 🛠️ Tech Stack
+* **Language:** Python
+* **AI Brain:** Google Generative AI (Gemini API)
+* **Framework:** Streamlit
+* **Hosting:** Railway.app
+
+## 🔗 Project Link
+Check out the live app here: [zainai.up.railway.app](https://zainai.up.railway.app)
