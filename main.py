@@ -8,6 +8,7 @@ st.set_page_config(
     page_title="Zane.ai | Pro Dashboard",
     page_icon="⚡",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
 # ── GLASSMORPHIC DARK MODE CSS ───────────────────────────────────────────────
@@ -23,9 +24,75 @@ st.markdown("""
     color: #E8E8F8 !important;
 }
 
+/* ── SIDEBAR TOGGLE — glowing pill, always visible ── */
+[data-testid="collapsedControl"] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    position: fixed !important;
+    top: 50% !important;
+    left: 0 !important;
+    transform: translateY(-50%) !important;
+    width: 40px !important;
+    height: 80px !important;
+    background: linear-gradient(160deg, #007BFF 0%, #0044CC 100%) !important;
+    border: none !important;
+    border-radius: 0 16px 16px 0 !important;
+    box-shadow: 4px 0 24px rgba(0,123,255,0.55), 0 0 40px rgba(0,123,255,0.2) !important;
+    cursor: pointer !important;
+    z-index: 99999 !important;
+    transition: width 0.2s, box-shadow 0.2s !important;
+}
+[data-testid="collapsedControl"]:hover {
+    width: 48px !important;
+    box-shadow: 6px 0 32px rgba(0,123,255,0.8) !important;
+}
+[data-testid="collapsedControl"] svg {
+    width: 18px !important;
+    height: 18px !important;
+    stroke: #ffffff !important;
+    fill: none !important;
+}
+/* "Menu" label below arrow */
+[data-testid="collapsedControl"]::after {
+    content: "Menu" !important;
+    display: block !important;
+    font-size: 0.55rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.8px !important;
+    text-transform: uppercase !important;
+    color: rgba(255,255,255,0.85) !important;
+    margin-top: 2px !important;
+}
+
+/* Sidebar inner close button */
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stSidebar"] button[kind="header"] {
+    background: rgba(0,123,255,0.12) !important;
+    border: 1px solid rgba(0,123,255,0.25) !important;
+    border-radius: 8px !important;
+    color: #5BAAFF !important;
+}
+
+/* Mobile: even bigger tap target */
+@media (max-width: 768px) {
+    [data-testid="collapsedControl"] {
+        width: 48px !important;
+        height: 88px !important;
+        border-radius: 0 18px 18px 0 !important;
+        box-shadow: 5px 0 28px rgba(0,123,255,0.65) !important;
+    }
+    [data-testid="collapsedControl"] svg {
+        width: 22px !important;
+        height: 22px !important;
+    }
+}
+
 /* Sidebar — glass panel */
 [data-testid="stSidebar"] {
-    background: rgba(10, 10, 22, 0.92) !important;
+    background: rgba(10, 10, 22, 0.95) !important;
     backdrop-filter: blur(24px) !important;
     -webkit-backdrop-filter: blur(24px) !important;
     border-right: 1px solid rgba(255,255,255,0.07) !important;
