@@ -126,7 +126,7 @@ with st.sidebar:
     )
     
     st.divider()
-    st.markdown("Ownership")
+    st.title("OWNERSHIP")
     st.write("**FOUNDER & CEO:** RISHAV RAJ")
     st.write("ZANE.AI: PARTNER FOR YOUR WORK")
     st.caption("© 2026 Zane.ai | Official Release")
