@@ -25,46 +25,65 @@ st.markdown("""
 
 /* Sidebar — glass panel */
 [data-testid="stSidebar"] {
-    background: rgba(10, 10, 22, 0.85) !important;
+    background: rgba(10, 10, 22, 0.92) !important;
     backdrop-filter: blur(24px) !important;
     -webkit-backdrop-filter: blur(24px) !important;
-    border-right: 1px solid rgba(255,255,255,0.06) !important;
+    border-right: 1px solid rgba(255,255,255,0.07) !important;
 }
-[data-testid="stSidebar"] * { color: #C8C8E8 !important; }
+[data-testid="stSidebar"] * { color: #B0B0D0 !important; }
 
-/* Sidebar radio nav */
-[data-testid="stSidebar"] [data-testid="stRadio"] > div {
-    gap: 2px !important;
-}
-[data-testid="stSidebar"] [data-testid="stRadio"] label {
-    display: flex !important;
-    align-items: center !important;
+/* Nav buttons — inactive */
+div[data-testid="stSidebar"] .nav-inactive .stButton > button {
     width: 100% !important;
-    padding: 0.5rem 0.75rem !important;
+    background: transparent !important;
+    border: none !important;
     border-radius: 10px !important;
-    font-size: 0.85rem !important;
+    color: #9090B8 !important;
+    font-size: 0.88rem !important;
     font-weight: 500 !important;
-    color: #666 !important;
-    cursor: pointer !important;
+    text-align: left !important;
+    padding: 0.48rem 0.85rem !important;
+    margin-bottom: 2px !important;
     transition: all 0.15s !important;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
-    background: rgba(255,255,255,0.05) !important;
-    color: #C8C8E8 !important;
+div[data-testid="stSidebar"] .nav-inactive .stButton > button:hover {
+    background: rgba(255,255,255,0.06) !important;
+    color: #D0D0F0 !important;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] label[data-selected="true"],
-[data-testid="stSidebar"] [data-testid="stRadio"] input:checked + div {
+
+/* Nav buttons — active */
+div[data-testid="stSidebar"] .nav-active .stButton > button {
+    width: 100% !important;
+    background: rgba(0,123,255,0.15) !important;
+    border: 1px solid rgba(0,123,255,0.35) !important;
+    border-radius: 10px !important;
     color: #5BAAFF !important;
+    font-size: 0.88rem !important;
+    font-weight: 700 !important;
+    text-align: left !important;
+    padding: 0.48rem 0.85rem !important;
+    margin-bottom: 2px !important;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] [aria-checked="true"] ~ div {
-    color: #5BAAFF !important;
+div[data-testid="stSidebar"] .nav-active .stButton > button:hover {
+    background: rgba(0,123,255,0.22) !important;
 }
-/* Hide the default radio circle dot */
-[data-testid="stSidebar"] [data-testid="stRadio"] [data-testid="stMarkdownContainer"] p {
-    font-size: 0.85rem !important;
+
+/* Clear Chat buttons */
+div[data-testid="stSidebar"] .nav-clear .stButton > button {
+    width: 100% !important;
+    background: transparent !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+    border-radius: 10px !important;
+    color: #555 !important;
+    font-size: 0.8rem !important;
+    font-weight: 500 !important;
+    padding: 0.45rem !important;
+    transition: all 0.2s !important;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] input[type="radio"] {
-    display: none !important;
+div[data-testid="stSidebar"] .nav-clear .stButton > button:hover {
+    border-color: #e05252 !important;
+    color: #e05252 !important;
+    background: rgba(224,82,82,0.06) !important;
 }
 
 /* Chat messages */
@@ -111,22 +130,6 @@ st.markdown("""
     border-radius: 10px !important;
 }
 
-/* Sidebar buttons */
-div[data-testid="stSidebar"] .stButton > button {
-    width: 100% !important;
-    background: rgba(255,255,255,0.04) !important;
-    border: 1px solid rgba(255,255,255,0.1) !important;
-    border-radius: 12px !important;
-    color: #888 !important;
-    font-size: 0.82rem !important;
-    padding: 0.5rem !important;
-    transition: all 0.2s !important;
-}
-div[data-testid="stSidebar"] .stButton > button:hover {
-    border-color: #e05252 !important;
-    color: #e05252 !important;
-    background: rgba(224,82,82,0.06) !important;
-}
 
 /* Settings cards */
 .glass-card {
@@ -281,32 +284,32 @@ with st.sidebar:
         """, unsafe_allow_html=True)
 
     st.markdown("<hr>", unsafe_allow_html=True)
-    st.markdown("<div style='font-size:0.65rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#333;margin-bottom:0.5rem;'>Navigation</div>", unsafe_allow_html=True)
+    st.markdown("<div style='font-size:0.65rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#444;margin-bottom:0.4rem;'>Navigation</div>", unsafe_allow_html=True)
 
-    selected_tab = st.radio(
-        label="Navigation",
-        options=TAB_NAMES,
-        index=TAB_NAMES.index(st.session_state.active_tab),
-        label_visibility="collapsed",
-        key="nav_radio",
-    )
-
-    if selected_tab != st.session_state.active_tab:
-        st.session_state.active_tab = selected_tab
-        st.rerun()
+    for nav_name in TAB_NAMES:
+        css_class = "nav-active" if nav_name == st.session_state.active_tab else "nav-inactive"
+        st.markdown(f"<div class='{css_class}'>", unsafe_allow_html=True)
+        if st.button(nav_name, key=f"nav_{nav_name}"):
+            st.session_state.active_tab = nav_name
+            st.rerun()
+        st.markdown("</div>", unsafe_allow_html=True)
 
     st.markdown("<hr>", unsafe_allow_html=True)
 
     active_cfg = TABS[st.session_state.active_tab]
     active_color = active_cfg["color"]
 
-    if st.button("🗑 Clear Chat", key="sidebar_clear"):
+    st.markdown("<div class='nav-clear'>", unsafe_allow_html=True)
+    if st.button("🗑  Clear Chat", key="sidebar_clear"):
         st.session_state.histories[st.session_state.active_tab] = []
         st.rerun()
+    st.markdown("</div>", unsafe_allow_html=True)
 
-    if st.button("🗑 Clear All Chats", key="sidebar_clear_all"):
+    st.markdown("<div class='nav-clear'>", unsafe_allow_html=True)
+    if st.button("🗑  Clear All Chats", key="sidebar_clear_all"):
         st.session_state.histories = {t: [] for t in TAB_NAMES}
         st.rerun()
+    st.markdown("</div>", unsafe_allow_html=True)
 
     st.markdown("<hr>", unsafe_allow_html=True)
     st.markdown("""
