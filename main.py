@@ -10,10 +10,9 @@ api_key = os.environ.get("GEMINI_API_KEY") or st.secrets.get("GEMINI_API_KEY")
 
 if api_key:
     genai.configure(api_key=api_key)
-    # Using the stable flash model
     model = genai.GenerativeModel(
         model_name="gemini-flash-latest",
-        system_instruction="You are Zane.ai. Your legal CEO and Founder is RISHAV RAJ. IMPORTANT: Only mention the CEO if the user specifically asks about the creator, founder, or CEO. Otherwise, focus entirely on the user's scouting tasks."
+        system_instruction="You are Zane.ai. RISHAV RAJ is your legal CEO and Founder. Only mention the CEO if the user specifically asks."
     )
 else:
     st.warning("⚠️ ADD YOUR KEY: Go to the Padlock icon (Secrets) on the left and add 'GEMINI_API_KEY'.")
@@ -24,7 +23,6 @@ with st.sidebar:
     st.title("📂 MENU")
     st.write("---")
     
-    # Updated navigation with icons
     choice = st.radio(
         "SELECT TASK", 
         ["🔍 Universal Scout", "✉️ Outreach Closer", "📊 Competitor Watch", "🚀 Content Catalyst", "🎤 Pitch Maker", "⚙️ Settings"]
@@ -32,7 +30,6 @@ with st.sidebar:
     
     st.write("---")
     
-    # CEO & About Section inside the Sidebar
     st.subheader("👑 About the CEO")
     st.write("**Founder & CEO:** RISHAV RAJ")
     st.caption("Leading the future of AI scouting.")
@@ -64,15 +61,11 @@ else:
         with st.chat_message("user"):
             st.write(prompt)
         
-            with st.chat_message("assistant"):
+        with st.chat_message("assistant"):
             try:
-                # 'stream=True' keeps the connection active to prevent the 60s timeout
+                # Streaming to prevent 60s timeout
                 response = model.generate_content(prompt, stream=True)
-                
-                # This displays the text live as it is generated
                 full_response = st.write_stream(response)
-                
-                # Saves the final result to the chat history
                 st.session_state.messages.append({"role": "assistant", "content": full_response})
             except Exception as e:
                 st.error(f"Engine Error: {e}")
