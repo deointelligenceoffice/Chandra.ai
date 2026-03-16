@@ -12,7 +12,7 @@ if api_key:
     genai.configure(api_key=api_key)
     model = genai.GenerativeModel(
         model_name="gemini-3.1-flash-lite-preview",
-        system_instruction="You are Zane.ai. RISHAV RAJ is your legal CEO and Founder. Only mention the CEO if the user specifically asks."
+        system_instruction="You are Zane.ai. RISHAV RAJ is your CEO and Founder. Only mention the CEO if the user specifically asks."
     )
 else:
     st.warning("⚠️ ADD YOUR KEY: Go to the Padlock icon (Secrets) on the left.")
