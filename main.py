@@ -1,27 +1,24 @@
 import streamlit as st
 import google.generativeai as genai
 
-# 1. Setup Page
+# 1. Page Config
 st.set_page_config(page_title="Zane.ai", layout="wide")
 
-# 2. Handle API Key Safely
-if "GEMINI_API_KEY" not in st.secrets:
-    st.error("CRITICAL ERROR: GEMINI_API_KEY is missing from Streamlit Secrets.")
-    st.stop() # Stops the app here so you don't get the 'model' error later
+# 2. Simple Connection (No 'if' checks to block the preview)
+try:
+    # It will look for the key but won't "Stop" the app if it's missing
+    api_key = st.secrets.get("GEMINI_API_KEY", "MISSING")
+    genai.configure(api_key=api_key)
+    model = genai.GenerativeModel('gemini-1.5-flash')
+except:
+    st.warning("AI is offline. Add your key to make it work.")
 
-# 3. Initialize AI
-genai.configure(api_key=st.secrets["GEMINI_API_KEY"])
-model = genai.GenerativeModel('gemini-1.5-flash')
-
-# 4. Sidebar Menu
+# 3. Sidebar Menu (The 6 dashboards you wanted)
 with st.sidebar:
     st.title("💎 ZANE.AI")
-    menu = st.selectbox("MENU", ["Universal Scout", "Outreach Closer", "Competitor Watch", "Content Catalyst", "Pitch Maker", "Settings"])
-    if st.button("🗑️ Clear Chat"):
-        st.session_state.messages = []
-        st.rerun()
+    menu = st.selectbox("GO TO", ["Universal Scout", "Outreach Closer", "Competitor Watch", "Content Catalyst", "Pitch Maker", "Settings"])
 
-# 5. Chat Interface
+# 4. The Dashboard
 st.header(f"⚡ {menu}")
 
 if "messages" not in st.session_state:
@@ -29,15 +26,17 @@ if "messages" not in st.session_state:
 
 for m in st.session_state.messages:
     with st.chat_message(m["role"]):
-        st.markdown(m["content"])
+        st.write(m["content"])
 
-if prompt := st.chat_input("Type here..."):
+if prompt := st.chat_input("Ask Zane anything..."):
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
-        st.markdown(prompt)
-
+        st.write(prompt)
+    
     with st.chat_message("assistant"):
-        # This line will now work because 'model' is guaranteed to exist above
-        response = model.generate_content(prompt)
-        st.markdown(response.text)
-        st.session_state.messages.append({"role": "assistant", "content": response.text})
+        try:
+            response = model.generate_content(prompt)
+            st.write(response.text)
+            st.session_state.messages.append({"role": "assistant", "content": response.text})
+        except:
+            st.error("I can't answer yet. Please check your API Key in Streamlit Secrets.")
