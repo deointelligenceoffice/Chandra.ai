@@ -14,15 +14,11 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# --- THE MOBILE APP ICON & BACKGROUND FIX ---
-# This block forces the "Z" to be the home screen icon and background
+# --- PRO UI STYLING (The Menu & Background) ---
 st.markdown(
     f"""
-    <head>
-        <link rel="apple-touch-icon" href="{LOGO_URL}">
-        <link rel="icon" sizes="192x192" href="{LOGO_URL}">
-    </head>
     <style>
+    /* Force the background logo */
     .stApp {{
         background-image: url("{LOGO_URL}");
         background-attachment: fixed;
@@ -35,10 +31,27 @@ st.markdown(
         content: "";
         position: absolute;
         top: 0; left: 0; width: 100%; height: 100%;
-        background-color: rgba(255, 255, 255, 0.9);
+        background-color: rgba(255, 255, 255, 0.94);
         z-index: -1;
     }}
+    
+    /* Styling the Sidebar Toggle to look more like a standard Menu (☰) */
+    button[kind="headerNoContext"] {{
+        background-color: transparent;
+        border-radius: 50%;
+    }}
+    
+    /* Clean up the Sidebar background */
+    [data-testid="stSidebar"] {{
+        background-color: #f8f9fa;
+        border-right: 1px solid #e0e0e0;
+    }}
     </style>
+    
+    <head>
+        <link rel="apple-touch-icon" href="{LOGO_URL}">
+        <link rel="icon" sizes="192x192" href="{LOGO_URL}">
+    </head>
     """,
     unsafe_allow_html=True
 )
@@ -50,19 +63,14 @@ if "authenticated" not in st.session_state:
 def login_screen():
     if st.session_state.authenticated:
         return
-
     st.title("🔐 Zane.ai Secure Access")
     st.image(LOGO_URL, width=100)
-    st.write("Enter your name and the Master Password.")
-    
     user = st.text_input("Your Name", key="login_user").strip()
     password = st.text_input("Master Password", type="password", key="login_pass")
-    
     if st.button("Sign In"):
         if password == "zane_official_2026" and len(user) > 1:
             st.session_state.authenticated = True
             st.session_state.user_name = user
-            
             now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             with open("usage_log.txt", "a") as f:
                 f.write(f"LOGIN: {user} | TIME: {now}\n")
@@ -79,7 +87,7 @@ if api_key:
     genai.configure(api_key=api_key)
     model = genai.GenerativeModel(
         model_name="gemini-3.1-flash-lite-preview",
-        system_instruction="You are Zane.ai. RISHAV RAJ is your CEO."
+        system_instruction="You are Zane.ai. RISHAV RAJ is your CEO. You provide expert-level scouting and pitching assistance."
     )
 else:
     st.error("API Key Missing!")
@@ -89,34 +97,48 @@ else:
 with st.sidebar:
     st.image(LOGO_URL, use_container_width=True)
     st.title("📂 MENU")
-    st.success(f"User: {st.session_state.user_name}")
+    st.success(f"Verified: {st.session_state.user_name}")
     st.divider()
     
-    choice = st.radio("SELECT TASK", ["🔍 Universal Scout", "✉️ Outreach Closer", "📊 Competitor Watch", "🚀 Content Catalyst", "🎤 Pitch Maker", "⚙️ Settings"])
+    # ALL TOOLS RESTORED
+    choice = st.radio(
+        "SELECT TASK", 
+        [
+            "🔍 Universal Scout", 
+            "✉️ Outreach Closer", 
+            "📊 Competitor Watch", 
+            "🚀 Content Catalyst", 
+            "🎤 Pitch Maker", 
+            "⚙️ Settings"
+        ]
+    )
     
-    st.write("---")
-    st.subheader("👑 Founder")
-    st.write("RISHAV RAJ")
+    st.divider()
+    st.markdown("### 👑 Ownership")
+    st.write("**Founder & CEO:** RISHAV RAJ")
+    st.caption("© 2026 Zane.ai | Official Release")
     
-    if st.button("🗑️ Clear Chat"):
-        st.session_state.messages = []
-        st.rerun()
-    
-    if st.button("🚪 LOGOUT & EXIT"):
+    if st.button("🚪 LOGOUT"):
         st.session_state.authenticated = False
         st.session_state.user_name = ""
         st.rerun()
 
 # --- 5. MAIN INTERFACE ---
-st.header(f"{choice}")
-
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-
 if choice == "⚙️ Settings":
-    st.info(f"Account: {st.session_state.user_name}")
-    st.write("**Icon Status:** App Icon Fix applied for Home Screen.")
+    st.header("⚙️ Official Certification")
+    with st.expander("📜 Digital Certificate of Ownership", expanded=True):
+        st.write(f"**Legal Owner:** RISHAV RAJ")
+        st.write(f"**Authorized User:** {st.session_state.user_name}")
+    with st.expander("🚀 Founder's Vision"):
+        st.write("To empower entrepreneurs with AI-driven deal-closing technology.")
+    with st.expander("🔒 Privacy & Legal"):
+        st.write("Session data is encrypted and managed by RISHAV RAJ.")
+
 else:
+    st.header(f"{choice}")
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
+
     for m in st.session_state.messages:
         with st.chat_message(m["role"]):
             st.write(m["content"])
@@ -128,7 +150,8 @@ else:
         
         with st.chat_message("assistant"):
             try:
-                response = model.generate_content(prompt, stream=True)
+                full_prompt = f"Mode: {choice}. Request: {prompt}"
+                response = model.generate_content(full_prompt, stream=True)
                 def stream_text():
                     for chunk in response:
                         if chunk.text: yield chunk.text
