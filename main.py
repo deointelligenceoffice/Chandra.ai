@@ -12,7 +12,7 @@ if api_key:
     genai.configure(api_key=api_key)
     # Using the stable flash model
     model = genai.GenerativeModel(
-        model_name="gemini-1.5-flash",
+        model_name="gemini-flash-latest",
         system_instruction="You are Zane.ai. Your legal CEO and Founder is RISHAV RAJ. Mention them proudly."
     )
 else:
