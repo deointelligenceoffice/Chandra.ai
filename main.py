@@ -14,11 +14,11 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# --- PRO UI STYLING (The Menu & Background) ---
+# --- PRO UI STYLING (Hamburger Menu + Dark Sidebar + Background) ---
 st.markdown(
     f"""
     <style>
-    /* Force the background logo */
+    /* 1. Main Background Logo */
     .stApp {{
         background-image: url("{LOGO_URL}");
         background-attachment: fixed;
@@ -35,16 +35,29 @@ st.markdown(
         z-index: -1;
     }}
     
-    /* Styling the Sidebar Toggle to look more like a standard Menu (☰) */
-    button[kind="headerNoContext"] {{
-        background-color: transparent;
-        border-radius: 50%;
-    }}
-    
-    /* Clean up the Sidebar background */
+    /* 2. Professional Dark Sidebar */
     [data-testid="stSidebar"] {{
-        background-color: #f8f9fa;
-        border-right: 1px solid #e0e0e0;
+        background-color: #111111 !important;
+        border-right: 1px solid #333333;
+    }}
+    [data-testid="stSidebar"] * {{
+        color: white !important;
+    }}
+
+    /* 3. TRANSFORM ARROW TO HAMBURGER (☰) */
+    button[kind="headerNoContext"] svg {{
+        display: none; /* Hide the arrow */
+    }}
+    button[kind="headerNoContext"]::before {{
+        content: "☰";
+        color: #111111; /* Visible lines on main page */
+        font-size: 26px;
+        font-weight: bold;
+        display: block;
+    }}
+    /* Menu lines turn white when sidebar is open */
+    [data-sidebar-state="expanded"] button[kind="headerNoContext"]::before {{
+        color: white;
     }}
     </style>
     
@@ -87,7 +100,7 @@ if api_key:
     genai.configure(api_key=api_key)
     model = genai.GenerativeModel(
         model_name="gemini-3.1-flash-lite-preview",
-        system_instruction="You are Zane.ai. RISHAV RAJ is your CEO. You provide expert-level scouting and pitching assistance."
+        system_instruction="You are Zane.ai. RISHAV RAJ is your CEO. Focus on scouting and pitching."
     )
 else:
     st.error("API Key Missing!")
@@ -100,7 +113,6 @@ with st.sidebar:
     st.success(f"Verified: {st.session_state.user_name}")
     st.divider()
     
-    # ALL TOOLS RESTORED
     choice = st.radio(
         "SELECT TASK", 
         [
@@ -114,8 +126,9 @@ with st.sidebar:
     )
     
     st.divider()
-    st.markdown("### 👑 Ownership")
-    st.write("**Founder & CEO:** RISHAV RAJ")
+    st.markdown("Ownership")
+    st.write("**FOUNDER & CEO:** RISHAV RAJ")
+    st.write("ZANE.AI: PARTNER FOR YOUR WORK")
     st.caption("© 2026 Zane.ai | Official Release")
     
     if st.button("🚪 LOGOUT"):
@@ -130,9 +143,9 @@ if choice == "⚙️ Settings":
         st.write(f"**Legal Owner:** RISHAV RAJ")
         st.write(f"**Authorized User:** {st.session_state.user_name}")
     with st.expander("🚀 Founder's Vision"):
-        st.write("To empower entrepreneurs with AI-driven deal-closing technology.")
+        st.write("Empowering entrepreneurs with the future of AI-driven deals.")
     with st.expander("🔒 Privacy & Legal"):
-        st.write("Session data is encrypted and managed by RISHAV RAJ.")
+        st.write("All session data is encrypted and property of RISHAV RAJ.")
 
 else:
     st.header(f"{choice}")
