@@ -51,7 +51,7 @@ else:
         with st.chat_message("user"):
             st.write(prompt)
         
-               with st.chat_message("assistant"):
+        with st.chat_message("assistant"):
             try:
                 # 1. Start the stream
                 response = model.generate_content(prompt, stream=True)
