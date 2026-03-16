@@ -6,7 +6,7 @@ import datetime
 # --- LOGO LINK ---
 LOGO_URL = "https://i.postimg.cc/ZRt74rbz/IMG-20260316-053741.png"
 
-# 1. Page Config
+# 1. Page Config (Sets the initial Browser Tab Icon)
 st.set_page_config(
     page_title="Zane.ai | Official", 
     page_icon=LOGO_URL, 
@@ -14,10 +14,11 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# --- PRO UI STYLING ---
+# --- PRO UI STYLING & IDENTITY FIX ---
 st.markdown(
     f"""
     <style>
+    /* Main App Background */
     .stApp {{
         background-image: url("{LOGO_URL}");
         background-attachment: fixed;
@@ -33,6 +34,7 @@ st.markdown(
         background-color: rgba(255, 255, 255, 0.94);
         z-index: -1;
     }}
+    /* Dark Sidebar Styling */
     [data-testid="stSidebar"] {{
         background-color: #111111 !important;
         border-right: 1px solid #333333;
@@ -40,6 +42,7 @@ st.markdown(
     [data-testid="stSidebar"] * {{
         color: white !important;
     }}
+    /* Hamburger Menu (☰) instead of Arrow */
     button[kind="headerNoContext"] svg {{
         display: none;
     }}
@@ -54,6 +57,20 @@ st.markdown(
         color: white;
     }}
     </style>
+    
+    <head>
+        <link rel="icon" type="image/png" sizes="32x32" href="{LOGO_URL}">
+        <link rel="icon" type="image/png" sizes="16x16" href="{LOGO_URL}">
+        <link rel="apple-touch-icon" sizes="180x180" href="{LOGO_URL}">
+        <link rel="shortcut icon" href="{LOGO_URL}">
+        
+        <meta name="apple-mobile-web-app-title" content="Zane.ai">
+        <meta name="application-name" content="Zane.ai">
+        <meta name="theme-color" content="#111111">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    </head>
     """,
     unsafe_allow_html=True
 )
@@ -86,43 +103,41 @@ if api_key:
     genai.configure(api_key=api_key)
     model = genai.GenerativeModel(model_name="gemini-3.1-flash-lite-preview")
 else:
-    st.error("API Key Missing!")
+    st.error("API Key Missing! Check your Railway variables.")
     st.stop()
 
 # --- 4. SIDEBAR ---
 with st.sidebar:
     st.image(LOGO_URL, use_container_width=True)
     st.title("📂 MENU")
-    
-    # RESTORED USER ACTIVE STATUS
+
     st.success(f"🟢 Active: {st.session_state.user_name}")
-    st.caption("Version 1.0.1 (Official)")
+    st.caption("Version 1.0.2 (Official Release)")
     st.divider()
-    
+
     choice = st.radio(
         "SELECT TASK", 
         ["🔍 Universal Scout", "✉️ Outreach Closer", "📊 Competitor Watch", "🚀 Content Catalyst", "🎤 Pitch Maker", "⚙️ Settings"]
     )
-    
+
     st.divider()
     st.title("OWNERSHIP")
     st.write("**CEO:** RISHAV RAJ")
-    st.write(" ZEAN.AI:PATNER FOR YOUR WORK")
-    
+    st.write("ZEAN.AI: PARTNER FOR YOUR WORK")
+
     if st.button("🚪 LOGOUT"):
         st.session_state.authenticated = False
         st.rerun()
 
-# --- 5. INTERFACE ---
+# --- 5. MAIN INTERFACE ---
 if choice == "⚙️ Settings":
     st.header("⚙️ System Control")
-    
-    # RESTORED CERTIFICATE & PRIVACY
+
     with st.expander("📜 Digital Certificate", expanded=True):
         st.write(f"**App Owner:** RISHAV RAJ")
         st.write(f"**Authorized User:** {st.session_state.user_name}")
-        st.write(f"**License Status:** Official Production v1.0.1")
-        
+        st.write(f"**License Status:** Official Production v1.0.2")
+
     with st.expander("🚀 Founder's Vision"):
         st.write("Zane.ai: Empowering CEOs with AI-driven deal closing technology.")
 
@@ -143,7 +158,7 @@ else:
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.write(prompt)
-        
+
         with st.chat_message("assistant"):
             try:
                 response = model.generate_content(f"Mode: {choice}. Input: {prompt}", stream=True)
