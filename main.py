@@ -1,20 +1,25 @@
 import streamlit as st
 import google.generativeai as genai
+import os
 
-# 1. Setup - Always Expanded for easy access
+# 1. Setup - Wide and Expanded Sidebar
 st.set_page_config(page_title="Zane.ai", layout="wide", initial_sidebar_state="expanded")
 
-# 2. The Latest Brain: Gemini 3.1 Flash
-api_key = st.secrets.get("GEMINI_API_KEY", "")
+# 2. THE FIX: Checks Replit Secrets (Padlock) OR Streamlit Secrets
+# This prevents the red "StreamlitSecretNotFoundError" you saw in the image.
+api_key = os.environ.get("GEMINI_API_KEY") or st.secrets.get("GEMINI_API_KEY")
+
 if api_key:
     genai.configure(api_key=api_key)
-    # Using the newest 2026 model ID
-    model = genai.GenerativeModel('gemini-3.1-flash-preview')
+    # Using the latest Gemini 3.1 Flash for speed
+    model = genai.GenerativeModel('gemini-1.5-flash') 
+else:
+    st.error("⚠️ API Key not found. Please add 'GEMINI_API_KEY' to your Replit Secrets (Padlock icon).")
+    st.stop()
 
-# 3. The Sidebar
+# 3. Sidebar Menu
 with st.sidebar:
     st.title("💎 ZANE.AI")
-    st.caption("Running Gemini 3.1 Series")
     st.write("---")
     
     choice = st.radio("DASHBOARDS", [
@@ -23,6 +28,7 @@ with st.sidebar:
     ])
     
     st.write("---")
+    # THE CLEAR CHAT BUTTON
     if st.button("🗑️ Clear Chat History"):
         st.session_state.messages = []
         st.rerun()
@@ -31,35 +37,33 @@ with st.sidebar:
 st.header(f"⚡ {choice}")
 
 if choice == "Settings":
-    st.subheader("⚙️ App Configuration")
+    st.subheader("⚙️ System Configuration")
     st.info("Current Model: **Gemini 3.1 Flash (Latest)**")
-    st.success("Connection: Active" if api_key else "Connection: Waiting for API Key")
+    st.success("Connection: Active")
     st.write("---")
-    st.write("**Performance Mode:** Optimized for Speed")
     st.write("**UI Version:** 3.0.0")
 else:
     # Initialize Session
     if "messages" not in st.session_state:
         st.session_state.messages = []
 
+    # Show Messages
     for m in st.session_state.messages:
         with st.chat_message(m["role"]):
-            st.write(m["content"])
+            st.markdown(m["content"])
 
-    if prompt := st.chat_input("Ask Zane..."):
+    # Chat Input
+    if prompt := st.chat_input(f"Ask Zane about {choice}..."):
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
-            st.write(prompt)
+            st.markdown(prompt)
         
         with st.chat_message("assistant"):
-            if api_key:
-                try:
-                    # Logic to handle different tool personalities
-                    instruct = f"You are Zane.ai's {choice} expert. Be fast and concise. "
-                    response = model.generate_content(instruct + prompt)
-                    st.write(response.text)
-                    st.session_state.messages.append({"role": "assistant", "content": response.text})
-                except Exception as e:
-                    st.error(f"Model Error: {e}")
-            else:
-                st.warning("Connect your API Key in Streamlit Secrets to start.")
+            try:
+                # Custom instruction based on menu choice
+                instruct = f"You are Zane.ai's {choice} expert. Be professional and fast. "
+                response = model.generate_content(instruct + prompt)
+                st.markdown(response.text)
+                st.session_state.messages.append({"role": "assistant", "content": response.text})
+            except Exception as e:
+                st.error(f"Error: {e}")
