@@ -5,34 +5,33 @@ import os
 # 1. Page Config
 st.set_page_config(page_title="Zane.ai", layout="wide", initial_sidebar_state="expanded")
 
-# 2. THE KEY: Direct check for Replit/Streamlit
+# 2. KEY DETECTION - The "No-Red-Screen" Way
+# This checks your Replit Padlock first.
 api_key = os.environ.get("GEMINI_API_KEY") or st.secrets.get("GEMINI_API_KEY")
 
 if api_key:
     genai.configure(api_key=api_key)
-    # 2026 STABLE MODEL: This is the fastest, most reliable ID right now
-    # We use 'gemini-2.0-flash' as the primary because it is the most stable 
-    model = genai.GenerativeModel('gemini-2.0-flash') 
+    # THE 2026 FIX: Using the "latest" alias so it never hits a 404 again
+    model = genai.GenerativeModel('gemini-flash-latest') 
 else:
-    st.error("⚠️ API Key not found. Please add 'GEMINI_API_KEY' to your Replit Secrets (Padlock icon).")
+    st.warning("⚠️ ADD YOUR KEY: Go to the Padlock icon (Secrets) on the left and add 'GEMINI_API_KEY'.")
     st.stop()
 
-# 3. Sidebar Menu
+# 3. Sidebar Navigation
 with st.sidebar:
     st.title("💎 ZANE.AI")
     st.write("---")
-    choice = st.radio("DASHBOARDS", ["Universal Scout", "Outreach Closer", "Competitor Watch", "Content Catalyst", "Pitch Maker", "Settings"])
+    choice = st.radio("GO TO", ["Universal Scout", "Outreach Closer", "Competitor Watch", "Content Catalyst", "Pitch Maker", "Settings"])
     st.write("---")
-    if st.button("🗑️ Clear Chat History"):
+    if st.button("🗑️ Clear Chat"):
         st.session_state.messages = []
         st.rerun()
 
-# 4. Main Chat Logic
+# 4. Dashboard
 st.header(f"⚡ {choice}")
 
 if choice == "Settings":
-    st.subheader("⚙️ System Configuration")
-    st.info("System Engine: Gemini 3.1 Architecture")
+    st.info("System: Zane v3.1 | Engine: Gemini 2026 Stable")
     st.success("API Status: Connected")
 else:
     if "messages" not in st.session_state:
@@ -40,25 +39,18 @@ else:
 
     for m in st.session_state.messages:
         with st.chat_message(m["role"]):
-            st.markdown(m["content"])
+            st.write(m["content"])
 
-    if prompt := st.chat_input(f"Ask Zane about {choice}..."):
+    if prompt := st.chat_input("Type here..."):
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
-            st.markdown(prompt)
+            st.write(prompt)
         
         with st.chat_message("assistant"):
             try:
-                # This is the "Smart Expert" instruction
-                instruct = f"Role: {choice} Expert. Task: Provide a fast, elite business response. "
-                response = model.generate_content(instruct + prompt)
-                st.markdown(response.text)
+                # Direct call to the new model
+                response = model.generate_content(f"You are Zane.ai {choice} assistant: {prompt}")
+                st.write(response.text)
                 st.session_state.messages.append({"role": "assistant", "content": response.text})
             except Exception as e:
-                # FALLBACK: If 2.0 fails, it tries the legacy-compatible name
-                try:
-                    alt_model = genai.GenerativeModel('gemini-pro')
-                    response = alt_model.generate_content(prompt)
-                    st.markdown(response.text)
-                except:
-                    st.error(f"Engine Error. Make sure your API Key is valid in the Padlock icon. Error: {e}")
+                st.error(f"Engine Error: {e}")
