@@ -64,11 +64,15 @@ else:
         with st.chat_message("user"):
             st.write(prompt)
         
-        with st.chat_message("assistant"):
+            with st.chat_message("assistant"):
             try:
-                # This is the part that was broken - now fixed and indented!
-                response = model.generate_content(prompt)
-                st.write(response.text)
-                st.session_state.messages.append({"role": "assistant", "content": response.text})
+                # 'stream=True' keeps the connection active to prevent the 60s timeout
+                response = model.generate_content(prompt, stream=True)
+                
+                # This displays the text live as it is generated
+                full_response = st.write_stream(response)
+                
+                # Saves the final result to the chat history
+                st.session_state.messages.append({"role": "assistant", "content": full_response})
             except Exception as e:
                 st.error(f"Engine Error: {e}")
