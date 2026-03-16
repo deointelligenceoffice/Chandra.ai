@@ -1,4 +1,19 @@
 import streamlit as st
+import streamlit as st
+
+# --- SIDEBAR SECTION ---
+with st.sidebar:
+    st.title("📂 Navigation")
+    st.info("Zane.ai: Universal Scout")
+    
+    # This is where your CEO info goes inside the app!
+    st.subheader("👑 About the CEO")
+    st.write("Founder & CEO: RISHAV RAJ")
+    st.caption("Leading the future of AI scouting.")
+    
+    st.divider()
+    st.write("Version 1.0.0")
+
 import google.generativeai as genai
 import os
 
