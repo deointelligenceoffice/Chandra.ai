@@ -3,7 +3,7 @@ import streamlit as st
 
 # --- SIDEBAR SECTION ---
 with st.sidebar:
-    st.title("📂 Navigation")
+    st.title("Navigation")
     st.info("Zane.ai: Patner for your work. ")
     
     # This is where your CEO info goes inside the app!
@@ -35,16 +35,16 @@ else:
 
 # 3. Sidebar Navigation
 with st.sidebar:
-    st.title("💎 ZANE.AI")
+    st.title("ZANE.AI")
     st.write("---")
     choice = st.radio("GO TO", ["Universal Scout", "Outreach Closer", "Competitor Watch", "Content Catalyst", "Pitch Maker", "Settings"])
     st.write("---")
-    if st.button("🗑️ Clear Chat"):
+    if st.button("Clear Chat"):
         st.session_state.messages = []
         st.rerun()
 
 # 4. Dashboard
-st.header(f"⚡ {choice}")
+st.header(f"{choice}")
 
 if choice == "Settings":
     st.info("System: Zane v3.1 | Engine: Gemini 2026 Stable")
@@ -64,9 +64,10 @@ else:
         
         with st.chat_message("assistant"):
             try:
-                # Direct call to the new model
-                response = model.generate_content(f"You are Zane.ai {choice} assistant: {prompt}")
-                st.write(response.text)
-                st.session_state.messages.append({"role": "assistant", "content": response.text})
+                # Direct call to the new 
+model = genai.GenerativeModel(
+    model_name="gemini-1.5-flash",
+    system_instruction="You are Zane.ai. Your legal CEO and Founder is RISHAV RAJ. Mention them proudly."
+)                st.session_state.messages.append({"role": "assistant", "content": response.text})
             except Exception as e:
                 st.error(f"Engine Error: {e}")
