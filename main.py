@@ -51,11 +51,20 @@ else:
         with st.chat_message("user"):
             st.write(prompt)
         
-        with st.chat_message("assistant"):
+               with st.chat_message("assistant"):
             try:
-                # Streaming prevents the 60s timeout error
+                # 1. Start the stream
                 response = model.generate_content(prompt, stream=True)
-                full_response = st.write_stream(response)
+                
+                # 2. This helper function extracts ONLY the text from the raw data
+                def stream_text():
+                    for chunk in response:
+                        if chunk.text:
+                            yield chunk.text
+
+                # 3. This displays the clean text word-by-word
+                full_response = st.write_stream(stream_text())
+                
                 st.session_state.messages.append({"role": "assistant", "content": full_response})
             except Exception as e:
-                st.error(f"Engine Error: {e}")
+                st.error(f"Engine Error: {e}") 
