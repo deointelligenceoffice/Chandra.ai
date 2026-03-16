@@ -14,8 +14,8 @@ PORT = "5000"
 
 [deployment]
 deploymentTarget = "autoscale"
-run = ["node", "./dist/index.cjs"]
-build = ["npm", "run", "build"]
+run = ["sh", "-c", "streamlit run main.py"]
+build = ["sh", "-c", "pip install -r requirements.txt"]
 
 [workflows]
 runButton = "Project"
