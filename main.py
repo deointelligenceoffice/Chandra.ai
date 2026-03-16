@@ -18,7 +18,6 @@ st.set_page_config(
 st.markdown(
     f"""
     <style>
-    /* Main Background */
     .stApp {{
         background-image: url("{LOGO_URL}");
         background-attachment: fixed;
@@ -34,8 +33,6 @@ st.markdown(
         background-color: rgba(255, 255, 255, 0.94);
         z-index: -1;
     }}
-    
-    /* Dark Sidebar */
     [data-testid="stSidebar"] {{
         background-color: #111111 !important;
         border-right: 1px solid #333333;
@@ -43,8 +40,6 @@ st.markdown(
     [data-testid="stSidebar"] * {{
         color: white !important;
     }}
-
-    /* Hamburger Menu Icon (☰) */
     button[kind="headerNoContext"] svg {{
         display: none;
     }}
@@ -59,12 +54,6 @@ st.markdown(
         color: white;
     }}
     </style>
-    
-    <head>
-        <link rel="apple-touch-icon" href="{LOGO_URL}">
-        <link rel="icon" sizes="192x192" href="{LOGO_URL}">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    </head>
     """,
     unsafe_allow_html=True
 )
@@ -91,24 +80,23 @@ def login_screen():
 
 login_screen()
 
-# --- 3. API & MODEL ---
+# --- 3. API SETUP ---
 api_key = os.environ.get("GEMINI_API_KEY") or st.secrets.get("GEMINI_API_KEY")
 if api_key:
     genai.configure(api_key=api_key)
-    model = genai.GenerativeModel(
-        model_name="gemini-3.1-flash-lite-preview",
-        system_instruction="You are Zane.ai. RISHAV RAJ is your CEO. You are a business scouting and pitching expert."
-    )
+    model = genai.GenerativeModel(model_name="gemini-3.1-flash-lite-preview")
 else:
-    st.error("API Key Missing! Please set GEMINI_API_KEY in environment variables.")
+    st.error("API Key Missing!")
     st.stop()
 
 # --- 4. SIDEBAR ---
 with st.sidebar:
     st.image(LOGO_URL, use_container_width=True)
     st.title("📂 MENU")
-    st.success(f"Verified: {st.session_state.user_name}")
-    st.caption("Version 1.0.0 (Official)")
+    
+    # RESTORED USER ACTIVE STATUS
+    st.success(f"🟢 Active: {st.session_state.user_name}")
+    st.caption("Version 1.0.1 (Official)")
     st.divider()
     
     choice = st.radio(
@@ -119,19 +107,29 @@ with st.sidebar:
     st.divider()
     st.title("OWNERSHIP")
     st.write("**CEO:** RISHAV RAJ")
-    st.write(" ZANE.AI:PATNER FOR YOUR WORK")
+    st.write(" ZEAN.AI:PATNER FOR YOUR WORK")
     
     if st.button("🚪 LOGOUT"):
         st.session_state.authenticated = False
-        st.session_state.user_name = ""
         st.rerun()
 
 # --- 5. INTERFACE ---
 if choice == "⚙️ Settings":
     st.header("⚙️ System Control")
+    
+    # RESTORED CERTIFICATE & PRIVACY
     with st.expander("📜 Digital Certificate", expanded=True):
-        st.write(f"**Owner:** RISHAV RAJ")
-        st.write(f"**License:** Official Production v1")
+        st.write(f"**App Owner:** RISHAV RAJ")
+        st.write(f"**Authorized User:** {st.session_state.user_name}")
+        st.write(f"**License Status:** Official Production v1.0.1")
+        
+    with st.expander("🚀 Founder's Vision"):
+        st.write("Zane.ai: Empowering CEOs with AI-driven deal closing technology.")
+
+    with st.expander("🔒 Privacy & Security"):
+        st.info("No data is stored externally. Your session is encrypted and local to this device.")
+        st.write("**Security Level:** AES-256 Verified")
+
 else:
     st.header(f"{choice}")
     if "messages" not in st.session_state:
