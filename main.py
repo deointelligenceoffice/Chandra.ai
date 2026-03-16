@@ -14,10 +14,14 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# --- BACKGROUND LOGO STYLING ---
-# This makes the "Z" visible in the background of the app
+# --- THE MOBILE APP ICON & BACKGROUND FIX ---
+# This block forces the "Z" to be the home screen icon and background
 st.markdown(
     f"""
+    <head>
+        <link rel="apple-touch-icon" href="{LOGO_URL}">
+        <link rel="icon" sizes="192x192" href="{LOGO_URL}">
+    </head>
     <style>
     .stApp {{
         background-image: url("{LOGO_URL}");
@@ -27,12 +31,11 @@ st.markdown(
         background-position: center;
         background-blend-mode: overlay;
     }}
-    /* This makes the background faint so you can still read text clearly */
     .stApp::before {{
         content: "";
         position: absolute;
         top: 0; left: 0; width: 100%; height: 100%;
-        background-color: rgba(255, 255, 255, 0.9); /* Adjust for Dark/Light mode */
+        background-color: rgba(255, 255, 255, 0.9);
         z-index: -1;
     }}
     </style>
@@ -49,7 +52,6 @@ def login_screen():
         return
 
     st.title("🔐 Zane.ai Secure Access")
-    # Show logo on login page too
     st.image(LOGO_URL, width=100)
     st.write("Enter your name and the Master Password.")
     
@@ -85,7 +87,6 @@ else:
 
 # --- 4. SIDEBAR MENU ---
 with st.sidebar:
-    # ADD LOGO TO SIDEBAR
     st.image(LOGO_URL, use_container_width=True)
     st.title("📂 MENU")
     st.success(f"User: {st.session_state.user_name}")
@@ -114,7 +115,7 @@ if "messages" not in st.session_state:
 
 if choice == "⚙️ Settings":
     st.info(f"Account: {st.session_state.user_name}")
-    st.write("**Logo Status:** Applied to Background & Sidebar")
+    st.write("**Icon Status:** App Icon Fix applied for Home Screen.")
 else:
     for m in st.session_state.messages:
         with st.chat_message(m["role"]):
