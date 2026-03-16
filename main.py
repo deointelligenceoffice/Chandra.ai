@@ -3,11 +3,44 @@ import google.generativeai as genai
 import os
 import datetime
 
+# --- LOGO LINK ---
+LOGO_URL = "https://i.postimg.cc/ZRt74rbz/IMG-20260316-053741.png"
+
 # 1. Page Config
-st.set_page_config(page_title="Zane.ai", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(
+    page_title="Zane.ai", 
+    page_icon=LOGO_URL, 
+    layout="wide", 
+    initial_sidebar_state="expanded"
+)
+
+# --- BACKGROUND LOGO STYLING ---
+# This makes the "Z" visible in the background of the app
+st.markdown(
+    f"""
+    <style>
+    .stApp {{
+        background-image: url("{LOGO_URL}");
+        background-attachment: fixed;
+        background-size: 400px;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-blend-mode: overlay;
+    }}
+    /* This makes the background faint so you can still read text clearly */
+    .stApp::before {{
+        content: "";
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background-color: rgba(255, 255, 255, 0.9); /* Adjust for Dark/Light mode */
+        z-index: -1;
+    }}
+    </style>
+    """,
+    unsafe_allow_html=True
+)
 
 # --- 2. THE STICKY LOGIN SYSTEM ---
-# We use a trick: if the user name is set, we assume they are authenticated
 if "authenticated" not in st.session_state:
     st.session_state.authenticated = False
 
@@ -16,7 +49,9 @@ def login_screen():
         return
 
     st.title("🔐 Zane.ai Secure Access")
-    st.write("Enter your name and the Master Password. Your session will stay active in this tab.")
+    # Show logo on login page too
+    st.image(LOGO_URL, width=100)
+    st.write("Enter your name and the Master Password.")
     
     user = st.text_input("Your Name", key="login_user").strip()
     password = st.text_input("Master Password", type="password", key="login_pass")
@@ -26,7 +61,6 @@ def login_screen():
             st.session_state.authenticated = True
             st.session_state.user_name = user
             
-            # Silent logging
             now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             with open("usage_log.txt", "a") as f:
                 f.write(f"LOGIN: {user} | TIME: {now}\n")
@@ -51,6 +85,8 @@ else:
 
 # --- 4. SIDEBAR MENU ---
 with st.sidebar:
+    # ADD LOGO TO SIDEBAR
+    st.image(LOGO_URL, use_container_width=True)
     st.title("📂 MENU")
     st.success(f"User: {st.session_state.user_name}")
     st.divider()
@@ -65,7 +101,6 @@ with st.sidebar:
         st.session_state.messages = []
         st.rerun()
     
-    # This is the only way to kill the session manually
     if st.button("🚪 LOGOUT & EXIT"):
         st.session_state.authenticated = False
         st.session_state.user_name = ""
@@ -79,7 +114,7 @@ if "messages" not in st.session_state:
 
 if choice == "⚙️ Settings":
     st.info(f"Account: {st.session_state.user_name}")
-    st.write("**Privacy Tip:** To keep your login active on mobile, keep the browser tab open in the background instead of closing it completely.")
+    st.write("**Logo Status:** Applied to Background & Sidebar")
 else:
     for m in st.session_state.messages:
         with st.chat_message(m["role"]):
