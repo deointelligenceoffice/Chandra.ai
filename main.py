@@ -58,19 +58,21 @@ st.markdown(
     }}
     </style>
     
-    <head>
-        <link rel="icon" type="image/png" sizes="32x32" href="{LOGO_URL}">
-        <link rel="icon" type="image/png" sizes="16x16" href="{LOGO_URL}">
-        <link rel="apple-touch-icon" sizes="180x180" href="{LOGO_URL}">
-        <link rel="shortcut icon" href="{LOGO_URL}">
-        
-        <meta name="apple-mobile-web-app-title" content="Zane.ai">
-        <meta name="application-name" content="Zane.ai">
-        <meta name="theme-color" content="#111111">
-        <meta name="mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    </head>
+    <div style="display:none;">
+        <head>
+            <link rel="icon" type="image/png" sizes="32x32" href="{LOGO_URL}">
+            <link rel="icon" type="image/png" sizes="16x16" href="{LOGO_URL}">
+            <link rel="apple-touch-icon" sizes="180x180" href="{LOGO_URL}">
+            <link rel="shortcut icon" href="{LOGO_URL}">
+            
+            <meta name="apple-mobile-web-app-title" content="Zane.ai">
+            <meta name="application-name" content="Zane.ai">
+            <meta name="theme-color" content="#111111">
+            <meta name="mobile-web-app-capable" content="yes">
+            <meta name="apple-mobile-web-app-capable" content="yes">
+            <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        </head>
+    </div>
     """,
     unsafe_allow_html=True
 )
@@ -112,7 +114,7 @@ with st.sidebar:
     st.title("📂 MENU")
 
     st.success(f"🟢 Active: {st.session_state.user_name}")
-    st.caption("Version 1.0.2 (Official Release)")
+    st.caption("Version 1.0.3 (Official Release)")
     st.divider()
 
     choice = st.radio(
@@ -121,13 +123,20 @@ with st.sidebar:
     )
 
     st.divider()
-    st.title("OWNERSHIP")
-    st.write("**CEO:** RISHAV RAJ")
-    st.write("ZEAN.AI: PARTNER FOR YOUR WORK")
+    
+    # --- NEW CLEAR CHAT BUTTON ---
+    if st.button("🧹 Clear Chat History"):
+        st.session_state.messages = []
+        st.rerun()
 
     if st.button("🚪 LOGOUT"):
         st.session_state.authenticated = False
         st.rerun()
+        
+    st.divider()
+    st.title("OWNERSHIP")
+    st.write("**CEO:** RISHAV RAJ")
+    st.write("ZEAN.AI: PARTNER FOR YOUR WORK")
 
 # --- 5. MAIN INTERFACE ---
 if choice == "⚙️ Settings":
@@ -136,7 +145,7 @@ if choice == "⚙️ Settings":
     with st.expander("📜 Digital Certificate", expanded=True):
         st.write(f"**App Owner:** RISHAV RAJ")
         st.write(f"**Authorized User:** {st.session_state.user_name}")
-        st.write(f"**License Status:** Official Production v1.0.2")
+        st.write(f"**License Status:** Official Production v1.0.3")
 
     with st.expander("🚀 Founder's Vision"):
         st.write("Zane.ai: Empowering CEOs with AI-driven deal closing technology.")
