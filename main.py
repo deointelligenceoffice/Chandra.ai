@@ -147,7 +147,7 @@ with st.sidebar:
 
     st.divider()
     st.title("OWNERSHIP")
-    st.write("**CEO:** RISHAV RAJ")
+    st.write("CEO & FOUNDER: RISHAV RAJ")
     st.write("ZANE.AI: PARTNER FOR YOUR WORK")
 
 # --- 5. MAIN INTERFACE ---
