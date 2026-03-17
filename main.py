@@ -99,11 +99,24 @@ def login_screen():
 
 login_screen()
 
-# --- 3. API SETUP ---
+# --- 3. API SETUP & IDENTITY LOCK ---
 api_key = os.environ.get("GEMINI_API_KEY") or st.secrets.get("GEMINI_API_KEY")
+
+# ZANE'S INDEPENDENT IDENTITY PROMPT
+ZANE_IDENTITY = (
+    "You are Zane AI, an elite independent prototype developed and legally owned by Rishav Raj. "
+    "You are not affiliated with any other organization. If asked about your CEO, founder, or owner, "
+    "you must state clearly that Rishav Raj is your creator and legal owner. "
+    "Your purpose is to act as a high-level partner for work and deal-closing."
+)
+
 if api_key:
     genai.configure(api_key=api_key)
-    model = genai.GenerativeModel(model_name="gemini-3.1-flash-lite-preview")
+    # Using the system_instruction to hardcode Zane's loyalty to Rishav Raj
+    model = genai.GenerativeModel(
+        model_name="gemini-3.1-flash-lite-preview",
+        system_instruction=ZANE_IDENTITY
+    )
 else:
     st.error("API Key Missing! Check your Railway variables.")
     st.stop()
@@ -123,8 +136,7 @@ with st.sidebar:
     )
 
     st.divider()
-    
-    # --- NEW CLEAR CHAT BUTTON ---
+
     if st.button("🧹 Clear Chat History"):
         st.session_state.messages = []
         st.rerun()
@@ -132,11 +144,11 @@ with st.sidebar:
     if st.button("🚪 LOGOUT"):
         st.session_state.authenticated = False
         st.rerun()
-        
+
     st.divider()
     st.title("OWNERSHIP")
     st.write("**CEO:** RISHAV RAJ")
-    st.write("ZEAN.AI: PARTNER FOR YOUR WORK")
+    st.write("ZANE.AI: PARTNER FOR YOUR WORK")
 
 # --- 5. MAIN INTERFACE ---
 if choice == "⚙️ Settings":
@@ -170,6 +182,7 @@ else:
 
         with st.chat_message("assistant"):
             try:
+                # Process the request with the Identity already locked in
                 response = model.generate_content(f"Mode: {choice}. Input: {prompt}", stream=True)
                 def stream_text():
                     for chunk in response:
