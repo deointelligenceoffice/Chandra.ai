@@ -2,9 +2,6 @@ import streamlit as st
 import google.generativeai as genai
 import os
 import datetime
-import base64
-from streamlit_mic_recorder import mic_recorder
-from gtts import gTTS
 
 # --- LOGO LINK ---
 LOGO_URL = "https://i.postimg.cc/ZRt74rbz/IMG-20260316-053741.png"
@@ -16,16 +13,6 @@ st.set_page_config(
     layout="wide", 
     initial_sidebar_state="expanded"
 )
-
-# --- AUDIO HELPER ---
-def autoplay_audio(text, lang='en'):
-    tts = gTTS(text=text, lang=lang)
-    tts.save("response.mp3")
-    with open("response.mp3", "rb") as f:
-        data = f.read()
-        b64 = base64.b64encode(data).decode()
-        md = f'<audio autoplay="true" src="data:audio/mp3;base64,{b64}">'
-        st.markdown(md, unsafe_allow_html=True)
 
 # --- PRO UI STYLING & IDENTITY FIX ---
 st.markdown(
@@ -111,7 +98,7 @@ with st.sidebar:
     st.image(LOGO_URL, use_container_width=True)
     st.title("📂 MENU")
     st.success(f"🟢 Active: {st.session_state.user_name}")
-    st.caption("Version 1.0.4 (Official Release)")
+    st.caption("Version 1.0.3 (Official Release)")
     st.divider()
 
     choice = st.radio(
@@ -140,22 +127,9 @@ if choice == "⚙️ Settings":
         st.write(f"**Authorized User:** {st.session_state.user_name}")
     with st.expander("🚀 Founder's Vision"):
         st.write("Zane.ai: Empowering CEOs with AI-driven deal closing technology.")
-
 else:
     st.header(f"{choice}")
     
-    # VOICE INPUT SECTION (MAIN SCREEN)
-    st.write("### 🎙️ Speak to Zane")
-    col1, col2 = st.columns([1, 4])
-    with col1:
-        voice_data = mic_recorder(
-            start_prompt="Start Speaking",
-            stop_prompt="Process Voice",
-            key='main_mic'
-        )
-    with col2:
-        v_lang = st.selectbox("Speech Language", ["en", "hi", "bn"], format_func=lambda x: {"en":"English", "hi":"Hindi", "bn":"Bengali"}[x])
-
     if "messages" not in st.session_state:
         st.session_state.messages = []
 
@@ -163,14 +137,7 @@ else:
         with st.chat_message(m["role"]):
             st.write(m["content"])
 
-    # Input Logic
-    prompt = st.chat_input(f"Using {choice}...")
-    
-    # If voice is used (Note: Full STT requires a Laptop/API setup, this captures the buffer)
-    if voice_data:
-        st.warning("Audio Captured. Once on your laptop, we will link the Whisper API to translate this to text instantly.")
-
-    if prompt:
+    if prompt := st.chat_input(f"Using {choice}..."):
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.write(prompt)
@@ -182,11 +149,6 @@ else:
                     for chunk in response:
                         if chunk.text: yield chunk.text
                 full_response = st.write_stream(stream_text())
-                
-                # SPEAK OPTION (MAIN SCREEN)
-                if st.button("🔊 Read Response Aloud"):
-                    autoplay_audio(full_response, v_lang)
-                
                 st.session_state.messages.append({"role": "assistant", "content": full_response})
             except Exception as e:
                 st.error(f"Error: {e}")
