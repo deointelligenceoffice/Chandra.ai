@@ -6,7 +6,7 @@ import datetime
 # --- LOGO LINK ---
 LOGO_URL = "https://i.postimg.cc/ZRt74rbz/IMG-20260316-053741.png"
 
-# 1. Page Config (Sets the initial Browser Tab Icon)
+# 1. Page Config
 st.set_page_config(
     page_title="Zane.ai | Official", 
     page_icon=LOGO_URL, 
@@ -18,7 +18,6 @@ st.set_page_config(
 st.markdown(
     f"""
     <style>
-    /* Main App Background */
     .stApp {{
         background-image: url("{LOGO_URL}");
         background-attachment: fixed;
@@ -34,17 +33,12 @@ st.markdown(
         background-color: rgba(255, 255, 255, 0.94);
         z-index: -1;
     }}
-    /* Dark Sidebar Styling */
     [data-testid="stSidebar"] {{
         background-color: #111111 !important;
         border-right: 1px solid #333333;
     }}
     [data-testid="stSidebar"] * {{
         color: white !important;
-    }}
-    /* Hamburger Menu (☰) instead of Arrow */
-    button[kind="headerNoContext"] svg {{
-        display: none;
     }}
     button[kind="headerNoContext"]::before {{
         content: "☰";
@@ -53,26 +47,7 @@ st.markdown(
         font-weight: bold;
         display: block;
     }}
-    [data-sidebar-state="expanded"] button[kind="headerNoContext"]::before {{
-        color: white;
-    }}
     </style>
-    
-    <div style="display:none;">
-        <head>
-            <link rel="icon" type="image/png" sizes="32x32" href="{LOGO_URL}">
-            <link rel="icon" type="image/png" sizes="16x16" href="{LOGO_URL}">
-            <link rel="apple-touch-icon" sizes="180x180" href="{LOGO_URL}">
-            <link rel="shortcut icon" href="{LOGO_URL}">
-            
-            <meta name="apple-mobile-web-app-title" content="Zane.ai">
-            <meta name="application-name" content="Zane.ai">
-            <meta name="theme-color" content="#111111">
-            <meta name="mobile-web-app-capable" content="yes">
-            <meta name="apple-mobile-web-app-capable" content="yes">
-            <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-        </head>
-    </div>
     """,
     unsafe_allow_html=True
 )
@@ -99,20 +74,29 @@ def login_screen():
 
 login_screen()
 
-# --- 3. API SETUP ---
+# --- 3. API SETUP & IDENTITY LOCK ---
 api_key = os.environ.get("GEMINI_API_KEY") or st.secrets.get("GEMINI_API_KEY")
+
+ZANE_IDENTITY = (
+    "You are Zane AI, an elite independent prototype developed and legally owned by Rishav Raj. "
+    "If asked about your CEO, founder, or owner, state Rishav Raj is your creator/owner. "
+    "Your purpose is to be a high-level partner for work and deal-closing."
+)
+
 if api_key:
     genai.configure(api_key=api_key)
-    model = genai.GenerativeModel(model_name="gemini-3.1-flash-lite-preview")
+    model = genai.GenerativeModel(
+        model_name="gemini-3.1-flash-lite-preview",
+        system_instruction=ZANE_IDENTITY
+    )
 else:
-    st.error("API Key Missing! Check your Railway variables.")
+    st.error("API Key Missing!")
     st.stop()
 
 # --- 4. SIDEBAR ---
 with st.sidebar:
     st.image(LOGO_URL, use_container_width=True)
     st.title("📂 MENU")
-
     st.success(f"🟢 Active: {st.session_state.user_name}")
     st.caption("Version 1.0.3 (Official Release)")
     st.divider()
@@ -123,25 +107,22 @@ with st.sidebar:
     )
 
     st.divider()
-    
-    # --- NEW CLEAR CHAT BUTTON ---
     if st.button("🧹 Clear Chat History"):
         st.session_state.messages = []
         st.rerun()
-
     if st.button("🚪 LOGOUT"):
         st.session_state.authenticated = False
         st.rerun()
-        
+
     st.divider()
     st.title("OWNERSHIP")
-    st.write("**CEO:** RISHAV RAJ")
-    st.write("ZEAN.AI: PARTNER FOR YOUR WORK")
+    st.write("CEO & FOUNDER: RISHAV RAJ")
+    st.write("ZANE.AI: PARTNER FOR YOUR WORK")
 
 # --- 5. MAIN INTERFACE ---
 if choice == "⚙️ Settings":
     st.header("⚙️ System Control")
-
+    
     with st.expander("📜 Digital Certificate", expanded=True):
         st.write(f"**App Owner:** RISHAV RAJ")
         st.write(f"**Authorized User:** {st.session_state.user_name}")
@@ -156,6 +137,7 @@ if choice == "⚙️ Settings":
 
 else:
     st.header(f"{choice}")
+    
     if "messages" not in st.session_state:
         st.session_state.messages = []
 
