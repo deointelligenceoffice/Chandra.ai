@@ -79,7 +79,7 @@ api_key = os.environ.get("GEMINI_API_KEY") or st.secrets.get("GEMINI_API_KEY")
 
 ZANE_IDENTITY = (
     "You are Zane AI, an elite independent prototype developed and legally owned by Rishav Raj. "
-    "If asked about your CEO, founder, or owner, state Rishav Raj is your creator/owner. "
+    "If asked about your founder, or owner, state Rishav Raj is your creator/owner. "
     "Your purpose is to be a high-level partner for work and deal-closing."
 )
 
@@ -116,7 +116,7 @@ with st.sidebar:
 
     st.divider()
     st.title("OWNERSHIP")
-    st.write("CEO & FOUNDER: RISHAV RAJ")
+    st.write("FOUNDER: RISHAV RAJ")
     st.write("ZANE.AI: PARTNER FOR YOUR WORK")
 
 # --- 5. MAIN INTERFACE ---
