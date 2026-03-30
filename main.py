@@ -63,13 +63,13 @@ def login_screen():
 
 login_screen()
 
-# --- 3. API SETUP (KEY IS PRIVATE) ---
-# The key is pulled from Railway's 'Variables' tab, NOT written in code.
+# --- 3. API SETUP & DISCREET IDENTITY ---
 api_key = os.environ.get("GEMINI_API_KEY") or st.secrets.get("GEMINI_API_KEY")
 
 ZANE_IDENTITY = (
-    "You are Zane AI, a high-level executive assistant. "
-    "Only mention that you are owned and created by Rishav Raj if the user explicitly asks."
+    "You are Zane AI, an elite assistant owned by Rishav Raj. "
+    "Do not mention Rishav Raj or your ownership in standard responses. "
+    "Only state that you were developed and are owned by Rishav Raj if the user explicitly asks about your creator or owner."
 )
 
 if api_key:
@@ -83,32 +83,25 @@ else:
 with st.sidebar:
     st.image(LOGO_URL, use_container_width=True)
     st.title("📂 WORKSPACE")
-    st.success(f"User: {st.session_state.user_name}")
+    st.success(f"🟢 Active: {st.session_state.user_name}")
     
     choice = st.radio(
-        "ACTIVE MODULE", 
+        "SELECT TASK", 
         ["🔍 Universal Scout", "🎓 Exam Master", "✉️ Outreach Closer", "📊 Competitor Watch", "🚀 Content Catalyst", "🎤 Pitch Maker", "⚙️ Settings"]
     )
 
     st.divider()
-    
-    with st.expander("📜 Digital Certificate"):
-        st.write(f"**Owner:** RISHAV RAJ")
-        st.write(f"**Status:** Official v1.0.4")
-    
-    with st.expander("🚀 Founder's Vision"):
-        st.caption("Empowering CEOs with AI-driven deal closing and educational tech.")
-
-    with st.expander("🔒 Privacy & Security"):
-        st.caption("AES-256 Encrypted. API Keys are hidden & secured.")
-
-    st.divider()
-    if st.button("🧹 Reset Session"):
+    if st.button("🧹 Clear Chat"):
         st.session_state.chat_history = []
         st.rerun()
     if st.button("🚪 Logout"):
         st.session_state.authenticated = False
         st.rerun()
+
+    st.divider()
+    st.title("OWNERSHIP")
+    st.write("FOUNDER: RISHAV RAJ")
+    st.write("ZANE.AI: PARTNER FOR YOUR WORK")
 
 # --- 5. CORE CHAT ENGINE ---
 if "chat_history" not in st.session_state:
@@ -116,18 +109,31 @@ if "chat_history" not in st.session_state:
 
 if choice == "⚙️ Settings":
     st.header("⚙️ System Control")
+    with st.expander("📜 Digital Certificate", expanded=True):
+        st.write(f"**App Owner:** RISHAV RAJ")
+        st.write(f"**Authorized User:** {st.session_state.user_name}")
+        st.write(f"**License Status:** Official Production v1.0.4")
+    with st.expander("🚀 Founder's Vision"):
+        st.write("Zane.ai: Empowering CEOs with AI-driven deal closing and educational tech.")
+    with st.expander("🔒 Privacy & Security"):
+        st.info("AES-256 Encrypted. API Keys are hidden & secured via Railway Environment Variables.")
+    st.divider()
     st.info("🛠️ API Management: Locked by System Administrator.")
-    st.write("All backend keys are currently encrypted and managed via Railway Environment Variables.")
-    st.write(f"**Authorized Admin:** {st.session_state.user_name}")
 
 else:
     st.header(f"{choice}")
     
     if choice == "🎓 Exam Master":
-        col1, col2 = st.columns(2)
-        with col1: exam = st.selectbox("Exam", ["IIT-JEE", "NEET", "NDA"])
-        with col2: subj = st.selectbox("Subject", ["Physics", "Chemistry", "Math", "Biology", "General knowledge","Reasoning"])
-        module_context = f"[Target: {exam}, Sub: {subj}] "
+        col1, col2, col3 = st.columns(3)
+        with col1: 
+            exam = st.selectbox("Exam", ["IIT-JEE", "NEET", "NDA"])
+        with col2: 
+            subj = st.selectbox("Subject", ["Physics", "Chemistry", "Math", "Biology", "General knowledge", "Reasoning"]) 
+        with col3: 
+            # FIXED SYNTAX ERROR HERE
+            req_type = st.selectbox("Request type", ["Most Asked Questions", "Important PYQs", "Concept Explanation", "Doubt Solver"])
+        
+        module_context = f"[Target: {exam}, Sub: {subj}, Task: {req_type}] "
     else:
         module_context = f"[{choice} Mode] "
 
@@ -144,7 +150,8 @@ else:
             try:
                 history_for_api = []
                 for m in st.session_state.chat_history[:-1]:
-                    history_for_api.append({"role": "user" if m["role"]=="user" else "model", "parts": [m["content"]]})
+                    role = "user" if m["role"] == "user" else "model"
+                    history_for_api.append({"role": role, "parts": [m["content"]]})
                 
                 chat_session = model.start_chat(history=history_for_api)
                 response = chat_session.send_message(module_context + prompt, stream=True)
