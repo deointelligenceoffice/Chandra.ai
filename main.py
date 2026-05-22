@@ -49,7 +49,7 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# --- 3. AI ENGINE SETUP (Gemini 2.0 Flash) ---
+# --- 3. AI ENGINE SETUP ---
 api_key = os.environ.get("GEMINI_API_KEY")
 
 CHANDRA_IDENTITY = (
@@ -58,10 +58,19 @@ CHANDRA_IDENTITY = (
     "Maintain an elite, helpful, and concise tone."
 )
 
+# Models: Flash for everyday tasks, Pro for complex reasoning
+FLASH_MODEL = "gemini-2.5-flash"
+PRO_MODEL = "gemini-2.5-pro"
+PRO_MODES = {"🎤 Pitch Maker", "📊 Competitor Watch"}
+
 if api_key:
     genai.configure(api_key=api_key)
-    model = genai.GenerativeModel(
-        model_name="gemini-2.0-flash",
+    model_flash = genai.GenerativeModel(
+        model_name=FLASH_MODEL,
+        system_instruction=CHANDRA_IDENTITY
+    )
+    model_pro = genai.GenerativeModel(
+        model_name=PRO_MODEL,
         system_instruction=CHANDRA_IDENTITY
     )
 else:
@@ -100,7 +109,8 @@ if "chat_history" not in st.session_state:
 if choice == "⚙️ System Info":
     st.header("⚙️ Technical Specifications")
     st.write(f"*Developer:* {FOUNDER}")
-    st.write("*Core Model:* Gemini 2.0 Flash")
+    st.write(f"*Flash Model:* {FLASH_MODEL} — everyday tasks")
+    st.write(f"*Pro Model:* {PRO_MODEL} — Pitch Maker & Competitor Watch")
     st.write("*License:* Apache 2.0 Professional")
     st.success("All systems green. Deployment successful.")
 
@@ -134,9 +144,10 @@ else:
 
         with st.chat_message("assistant"):
             try:
+                active_model = model_pro if choice in PRO_MODES else model_flash
                 if uploaded_file:
                     img = Image.open(uploaded_file)
-                    response = model.generate_content([module_context + prompt, img])
+                    response = active_model.generate_content([module_context + prompt, img])
                     st.markdown(response.text)
                     st.session_state.chat_history.append({"role": "assistant", "content": response.text})
                 else:
@@ -145,7 +156,7 @@ else:
                         role = "user" if m["role"] == "user" else "model"
                         history_for_api.append({"role": role, "parts": [m["content"]]})
 
-                    chat_session = model.start_chat(history=history_for_api)
+                    chat_session = active_model.start_chat(history=history_for_api)
                     response = chat_session.send_message(module_context + prompt, stream=True)
 
                     full_response = ""
