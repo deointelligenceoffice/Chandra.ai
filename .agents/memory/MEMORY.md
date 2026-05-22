@@ -1,0 +1,1 @@
+- [main.py reversion risk](mainpy-reversion.md) — main.py gets silently overwritten by checkpoint reverts; always verify with bash before restarting.
